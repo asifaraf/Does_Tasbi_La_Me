@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <!-- Load Google Fonts for romantic typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Load Tailwind CSS for clean layout utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /*
+         * Romantic soft pink gradient background (#ffe6f0 to #ffc2dc)
+         * and custom SVG Cupid's arrow cursor (hotspot at 2, 2).
+         */
+        html, body {
+            background: linear-gradient(135deg, #ffe6f0 0%, #ffd4e6 50%, #ffc2dc 100%);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='heartGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ff1e56'/%3E%3Cstop offset='100%25' stop-color='%23b5002b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M22 25 L29 24 L27 27 L24 27 Z' fill='%23fff0f5' stroke='%239b0022' stroke-width='0.9' stroke-linejoin='round'/%3E%3Cpath d='M25 22 L24 29 L27 27 L27 24 Z' fill='%23ffe0ec' stroke='%239b0022' stroke-width='0.9' stroke-linejoin='round'/%3E%3Cline x1='8.5' y1='8.5' x2='27.5' y2='27.5' stroke='%237a203b' stroke-width='1.9' stroke-linecap='round'/%3E%3Cpath d='M2 2 L12.5 5.2 C14.2 5.8 14.5 8 13 9.2 L11.5 10.5 L10.5 11.5 L9.2 13 C8 14.5 5.8 14.2 5.2 12.5 Z' fill='url(%23heartGrad)' stroke='%2378001c' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M5 4.8 L8.5 6' stroke='%23ffffff' stroke-width='1' stroke-linecap='round' opacity='0.85'/%3E%3C/svg%3E") 2 2, auto;
+        }
+
+        button {
+            cursor: inherit;
+        }
+
+        .font-cute {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Scattered background neon hearts */
+        .neon-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: neonFloat 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes neonFloat {
+            0% {
+                transform: translateY(0px) scale(0.95) rotate(-6deg);
+                opacity: 0.72;
+            }
+            100% {
+                transform: translateY(-16px) scale(1.08) rotate(6deg);
+                opacity: 1;
+            }
+        }
+
+        /* Subtle click floating hearts */
+        .click-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 40;
+            animation: clickFloat 0.95s ease-out forwards;
+        }
+
+        @keyframes clickFloat {
+            0% {
+                opacity: 0.9;
+                transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, calc(-50% - 34px)) scale(1.2) rotate(16deg);
+            }
+        }
+
+        /* Glassmorphic pop-up card */
+        .question-card {
+            background: rgba(255, 255, 255, 0.62);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 255, 255, 0.86);
+            box-shadow: 0 20px 50px rgba(219, 39, 119, 0.2),
+                        0 0 28px rgba(255, 255, 255, 0.5) inset;
+            animation: cardPopIn 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes cardPopIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.78) translateY(16px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Teleport pop effect for the No button */
+        .teleport-pop {
+            animation: buttonTeleportPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes buttonTeleportPop {
+            0% {
+                transform: scale(0.45) rotate(-10deg);
+            }
+            65% {
+                transform: scale(1.12) rotate(4deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        /* Celebratory rising hearts when Yes is clicked */
+        .celebrate-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            animation: celebrateRise var(--rise-dur, 2.2s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes celebrateRise {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.45) rotate(0deg);
+            }
+            65% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--drift-x, 0px)), calc(-50% - var(--rise-y, 260px))) scale(1.35) rotate(var(--spin, 25deg));
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full relative selection:bg-rose-200 selection:text-rose-700">
+
+    <!-- Background layer for scattered glowing neon hearts -->
+    <div id="neon-hearts-bg" aria-hidden="true"></div>
+
+    <!-- Centered glassmorphic question card -->
+    <main class="w-full min-h-screen relative z-10 flex items-center justify-center p-4">
+        <div id="question-card" class="question-card rounded-3xl px-8 py-10 sm:px-12 sm:py-12 max-w-md w-full text-center relative transition-all duration-300">
+            <!-- Glowing Heart Emblem -->
+            <div class="mx-auto mb-5 w-16 h-16 rounded-full bg-white/85 flex items-center justify-center shadow-md shadow-pink-300/50">
+                <svg class="w-9 h-9 text-rose-500 drop-shadow-[0_0_8px_rgba(255,0,127,0.65)] animate-pulse" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+
+            <!-- Question View -->
+            <div id="question-state">
+                <h1 class="font-cute text-3xl sm:text-4xl font-bold text-rose-600 tracking-tight drop-shadow-sm mb-8">
+                    U La me?
+                </h1>
+
+                <div class="flex items-center justify-center gap-5 min-h-[54px]">
+                    <button
+                        id="yes-btn"
+                        type="button"
+                        class="font-cute px-8 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-95 text-white font-semibold text-lg shadow-lg shadow-rose-400/40 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-rose-300"
+                    >
+                        Yes
+                    </button>
+
+                    <button
+                        id="no-btn"
+                        type="button"
+                        class="font-cute px-8 py-3 rounded-2xl bg-white/90 hover:bg-white text-rose-500 font-semibold text-lg border border-rose-200 shadow-md shadow-pink-300/30 transition-shadow duration-150 focus:outline-none select-none z-50"
+                    >
+                        No
+                    </button>
+                </div>
+            </div>
+
+            <!-- Celebration View (shown when Yes is clicked) -->
+            <div id="yes-state" class="hidden">
+                <h2 class="font-cute text-3xl sm:text-4xl font-bold text-rose-600 tracking-tight mb-3">
+                    I knew it! 💖
+                </h2>
+                <p class="text-rose-700/90 text-base sm:text-lg font-medium">
+                    I La u more, always &amp; forever.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Layer for subtle floating click hearts -->
+    <div id="sparkle-layer" aria-hidden="true"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var HEART_PATH = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+
+            function createHeartSvg(size, fillColor, strokeColor, strokeWidth) {
+                var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                svg.setAttribute("width", String(size));
+                svg.setAttribute("height", String(size));
+                svg.setAttribute("viewBox", "0 0 24 24");
+                svg.setAttribute("fill", fillColor);
+                if (strokeColor) {
+                    svg.setAttribute("stroke", strokeColor);
+                    svg.setAttribute("stroke-width", String(strokeWidth || 1.2));
+                }
+
+                var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", HEART_PATH);
+                svg.appendChild(path);
+                return svg;
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                var neonBg = document.getElementById("neon-hearts-bg");
+                var sparkleLayer = document.getElementById("sparkle-layer");
+                var questionCard = document.getElementById("question-card");
+                var yesBtn = document.getElementById("yes-btn");
+                var noBtn = document.getElementById("no-btn");
+                var questionState = document.getElementById("question-state");
+                var yesState = document.getElementById("yes-state");
+
+                var hasTeleported = false;
+                var yesScale = 1;
+
+                // 1. Scatter glowing neon pink/magenta SVG hearts across the background
+                var neonSpots = [
+                    { x: 7, y: 12, size: 28, color: "#ff007f", delay: 0.0, dur: 4.4 },
+                    { x: 18, y: 76, size: 34, color: "#ff1493", delay: 0.8, dur: 5.2 },
+                    { x: 26, y: 24, size: 22, color: "#ff4da6", delay: 1.4, dur: 4.8 },
+                    { x: 11, y: 46, size: 24, color: "#ff0066", delay: 2.1, dur: 5.5 },
+                    { x: 84, y: 15, size: 32, color: "#ff007f", delay: 0.5, dur: 4.9 },
+                    { x: 91, y: 52, size: 26, color: "#ff1493", delay: 1.7, dur: 5.1 },
+                    { x: 78, y: 82, size: 36, color: "#ff3399", delay: 1.1, dur: 5.6 },
+                    { x: 68, y: 18, size: 20, color: "#ff66b2", delay: 2.4, dur: 4.3 },
+                    { x: 48, y: 9, size: 24, color: "#ff007f", delay: 1.9, dur: 4.7 },
+                    { x: 52, y: 89, size: 28, color: "#ff1493", delay: 0.3, dur: 5.3 },
+                    { x: 35, y: 85, size: 20, color: "#ff4da6", delay: 2.7, dur: 4.6 },
+                    { x: 64, y: 74, size: 22, color: "#ff0066", delay: 1.3, dur: 5.0 },
+                    { x: 88, y: 33, size: 19, color: "#ff4da6", delay: 0.9, dur: 4.5 },
+                    { x: 14, y: 88, size: 22, color: "#ff007f", delay: 2.0, dur: 5.4 }
+                ];
+
+                for (var i = 0; i < neonSpots.length; i++) {
+                    var spot = neonSpots[i];
+                    var wrapper = document.createElement("div");
+                    wrapper.className = "neon-heart";
+                    wrapper.style.left = spot.x + "%";
+                    wrapper.style.top = spot.y + "%";
+                    wrapper.style.animationDelay = spot.delay + "s";
+                    wrapper.style.animationDuration = spot.dur + "s";
+                    wrapper.style.filter = "drop-shadow(0 0 8px " + spot.color + ") drop-shadow(0 0 16px " + spot.color + ")";
+
+                    var heartSvg = createHeartSvg(spot.size, spot.color, "#ffffff", 1.1);
+                    wrapper.appendChild(heartSvg);
+                    neonBg.appendChild(wrapper);
+                }
+
+                // 2. Spawn subtle floating heart particles on click anywhere
+                function spawnClickHeart(x, y) {
+                    var particle = document.createElement("div");
+                    particle.className = "click-heart";
+                    particle.style.left = x + "px";
+                    particle.style.top = y + "px";
+                    particle.style.filter = "drop-shadow(0 0 6px #ff1e56)";
+
+                    var svg = createHeartSvg(16, "#ff1e56", "#ffffff", 1.2);
+                    particle.appendChild(svg);
+                    sparkleLayer.appendChild(particle);
+
+                    particle.addEventListener("animationend", function () {
+                        if (particle.parentNode) {
+                            particle.parentNode.removeChild(particle);
+                        }
+                    });
+                }
+
+                window.addEventListener("pointerdown", function (e) {
+                    spawnClickHeart(e.clientX, e.clientY);
+                });
+
+                // 3. Infinitely teleport "No" button to a safe viewport spot on click
+                function teleportNoButton(e) {
+                    if (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+
+                    if (!hasTeleported) {
+                        var initialRect = noBtn.getBoundingClientRect();
+                        document.body.appendChild(noBtn);
+                        noBtn.style.position = "fixed";
+                        noBtn.style.left = initialRect.left + "px";
+                        noBtn.style.top = initialRect.top + "px";
+                        noBtn.style.margin = "0";
+                        hasTeleported = true;
+                    }
+
+                    var btnWidth = noBtn.offsetWidth || 100;
+                    var btnHeight = noBtn.offsetHeight || 48;
+                    var margin = 20;
+
+                    var maxX = Math.max(margin, window.innerWidth - btnWidth - margin);
+                    var maxY = Math.max(margin, window.innerHeight - btnHeight - margin);
+
+                    var cardRect = questionCard.getBoundingClientRect();
+                    var currentRect = noBtn.getBoundingClientRect();
+
+                    var chosenX = margin;
+                    var chosenY = margin;
+
+                    for (var attempt = 0; attempt < 40; attempt++) {
+                        var candidateX = Math.floor(margin + Math.random() * (maxX - margin));
+                        var candidateY = Math.floor(margin + Math.random() * (maxY - margin));
+
+                        var overlapsCard =
+                            candidateX < cardRect.right + 16 &&
+                            candidateX + btnWidth > cardRect.left - 16 &&
+                            candidateY < cardRect.bottom + 16 &&
+                            candidateY + btnHeight > cardRect.top - 16;
+
+                        var dx = candidateX - currentRect.left;
+                        var dy = candidateY - currentRect.top;
+                        var movedFarEnough = Math.sqrt(dx * dx + dy * dy) > 85;
+
+                        chosenX = candidateX;
+                        chosenY = candidateY;
+
+                        if (!overlapsCard && movedFarEnough) {
+                            break;
+                        }
+                    }
+
+                    noBtn.style.left = chosenX + "px";
+                    noBtn.style.top = chosenY + "px";
+
+                    noBtn.classList.remove("teleport-pop");
+                    void noBtn.offsetWidth;
+                    noBtn.classList.add("teleport-pop");
+
+                    // Slightly scale up the "Yes" button with each playful dodge
+                    yesScale = Math.min(1.45, yesScale + 0.05);
+                    yesBtn.style.transform = "scale(" + yesScale.toFixed(2) + ")";
+                }
+
+                noBtn.addEventListener("click", teleportNoButton);
+
+                // Keep teleported "No" button clamped inside viewport on window resize
+                window.addEventListener("resize", function () {
+                    if (!hasTeleported) {
+                        return;
+                    }
+                    var btnWidth = noBtn.offsetWidth || 100;
+                    var btnHeight = noBtn.offsetHeight || 48;
+                    var curLeft = parseFloat(noBtn.style.left) || 20;
+                    var curTop = parseFloat(noBtn.style.top) || 20;
+                    var clampedLeft = Math.min(Math.max(16, curLeft), window.innerWidth - btnWidth - 16);
+                    var clampedTop = Math.min(Math.max(16, curTop), window.innerHeight - btnHeight - 16);
+                    noBtn.style.left = clampedLeft + "px";
+                    noBtn.style.top = clampedTop + "px";
+                });
+
+                // 4. Celebrate when "Yes" is clicked
+                yesBtn.addEventListener("click", function () {
+                    if (noBtn.parentNode) {
+                        noBtn.parentNode.removeChild(noBtn);
+                    }
+                    questionState.classList.add("hidden");
+                    yesState.classList.remove("hidden");
+
+                    var palette = ["#ff007f", "#ff1493", "#ff4d94", "#ffffff", "#ff0055"];
+                    for (var j = 0; j < 36; j++) {
+                        (function (index) {
+                            var heart = document.createElement("div");
+                            heart.className = "celebrate-heart";
+
+                            var startX = window.innerWidth * (0.2 + Math.random() * 0.6);
+                            var startY = window.innerHeight * (0.42 + Math.random() * 0.35);
+                            var driftX = (Math.random() - 0.5) * 260;
+                            var riseY = 180 + Math.random() * 240;
+                            var spin = (Math.random() - 0.5) * 90;
+                            var dur = 1.6 + Math.random() * 1.2;
+                            var size = 18 + Math.floor(Math.random() * 20);
+                            var color = palette[index % palette.length];
+
+                            heart.style.left = startX + "px";
+                            heart.style.top = startY + "px";
+                            heart.style.setProperty("--drift-x", driftX + "px");
+                            heart.style.setProperty("--rise-y", riseY + "px");
+                            heart.style.setProperty("--spin", spin + "deg");
+                            heart.style.setProperty("--rise-dur", dur + "s");
+                            heart.style.filter = "drop-shadow(0 0 8px " + color + ")";
+
+                            var svg = createHeartSvg(size, color, "#ffffff", 1.2);
+                            heart.appendChild(svg);
+                            document.body.appendChild(heart);
+
+                            heart.addEventListener("animationend", function () {
+                                if (heart.parentNode) {
+                                    heart.parentNode.removeChild(heart);
+                                }
+                            });
+                        })(j);
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
